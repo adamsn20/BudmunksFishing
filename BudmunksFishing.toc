@@ -1,0 +1,15 @@
+## Interface: 16001
+## Title: Budmunk's Fishing
+## Notes: One-button interact fishing, auto gear-swap, and zone fishing database.
+## Author: Budmunk
+## Version: @project-version@
+## X-Curse-Project-ID: 1847702
+## X-Wago-ID: YOUR_WAGO_ID
+## SavedVariables: BudmunksFishingDB
+## SavedVariablesPerCharacter: BudmunksFishingCharDB
+
+Database.lua
+HUD.lua
+Library.lua
+Gear.lua
+Core.lua
