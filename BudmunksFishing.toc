@@ -9,6 +9,7 @@
 ## SavedVariablesPerCharacter: BudmunksFishingCharDB
 
 Database.lua
+Logger.lua
 HUD.lua
 Library.lua
 Gear.lua

@@ -4,6 +4,7 @@ local DISPLAY_NAME = "Budmunk's Fishing"
 local DEFAULTS = {
     fishKey = "F",
     hudPos = nil,
+    catchLog = {},
 }
 
 local isFishingMode = false
@@ -109,14 +110,33 @@ frame:SetScript("OnEvent", function(self, event, arg1)
     end
 end)
 
--- Slash commands: /fish, /fish hud, /fish db, /fish key <KEY>, /fish savegear, /fish cleargear, /fish reset, /fish zone
+local function PrintHelp()
+    print("|cff00ccff" .. DISPLAY_NAME .. " Commands:|r")
+    print("  |cffffff00/fish|r - Toggle Fishing Mode (keybind, Soft Interact, gear swap, HUD)")
+    print("  |cffffff00/fish hud|r - Toggle the Zone Fishing HUD independently")
+    print("  |cffffff00/fish db|r - Open the searchable Fishing Library")
+    print("  |cffffff00/fish key <KEY>|r - Set your fishing keybind (current: |cff00ff99" .. GetFishKey() .. "|r)")
+    print("  |cffffff00/fish savegear|r - Save currently equipped fishing gear")
+    print("  |cffffff00/fish cleargear|r - Clear saved fishing gear (disable auto-swap)")
+    print("  |cffffff00/fish reset|r - Reset HUD position to default")
+    print("  |cffffff00/fish zone|r - Print your current Zone and Subzone names")
+    print("  |cffffff00/fish help|r - Show this command list")
+    print("  |cffffff00/fish clearlog|r - Reset your recorded catch statistics")
+    print("  |cffffff00/fish export|r - Open a copyable export of your logged catch rates")
+end
+
+-- Slash commands
 SLASH_BUDMUNKSFISHING1 = "/fish"
 SlashCmdList["BUDMUNKSFISHING"] = function(msg)
     local raw = (msg or ""):match("^%s*(.-)%s*$")
     local cmd, arg = raw:match("^(%S+)%s*(.-)$")
     cmd = (cmd or ""):lower()
 
-    if cmd == "hud" then
+    if cmd == "" then
+        ToggleFishingMode()
+    elseif cmd == "help" or cmd == "?" then
+        PrintHelp()
+    elseif cmd == "hud" then
         ns.HUD:Toggle()
     elseif cmd == "db" or cmd == "lib" then
         ns.Library:Toggle()
@@ -141,7 +161,12 @@ SlashCmdList["BUDMUNKSFISHING"] = function(msg)
     elseif cmd == "zone" then
         print(string.format("|cff00ccff%s:|r Zone = \"%s\" | Subzone = \"%s\"",
             DISPLAY_NAME, GetRealZoneText() or "", GetSubZoneText() or ""))
+    elseif cmd == "clearlog" then
+        ns.Logger:ClearAll()
+        print("|cff00ccff" .. DISPLAY_NAME .. ":|r Catch log cleared.")
+    elseif cmd == "export" then
+        ns.Logger:ShowExport()
     else
-        ToggleFishingMode()
+        print("|cff00ccff" .. DISPLAY_NAME .. ":|r Unknown command '" .. cmd .. "'. Type |cffffff00/fish help|r for a list of commands.")
     end
 end

@@ -1,99 +1,122 @@
 local ADDON_NAME, ns = ...
 
 -- Reusable catch tables by skill tier & water type
+-- (Exact drop rates are tracked live per zone by Logger.lua)
 local CATCHES = {
-    INLAND_1 = {
-        { name = "Raw Brilliant Smallfish", rate = "~55%" },
-        { name = "Raw Longjaw Mud Snapper", rate = "~45%" },
+    INLAND_STARTER = {
+        { name = "Raw Brilliant Smallfish" },
+        { name = "Raw Longjaw Mud Snapper" },
     },
-    COASTAL_1 = {
-        { name = "Raw Slitherskin Mackerel", rate = "~45%" },
-        { name = "Raw Brilliant Smallfish", rate = "~35%" },
-        { name = "Raw Longjaw Mud Snapper", rate = "~20%" },
+    COASTAL_STARTER = {
+        { name = "Raw Slitherskin Mackerel" },
+        { name = "Raw Brilliant Smallfish" },
+        { name = "Raw Longjaw Mud Snapper" },
     },
     INLAND_55 = {
-        { name = "Raw Longjaw Mud Snapper", rate = "~45%" },
-        { name = "Raw Bristle Whisker Catfish", rate = "~40%" },
-        { name = "Raw Mithril Head Trout", rate = "~15%" },
+        { name = "Raw Longjaw Mud Snapper" },
+        { name = "Raw Bristle Whisker Catfish" },
+        { name = "Raw Mithril Head Trout" },
     },
     COASTAL_55 = {
-        { name = "Raw Rainbow Fin Albacore", rate = "~35%" },
-        { name = "Raw Bristle Whisker Catfish", rate = "~30%" },
-        { name = "Oily Blackmouth", rate = "~20%" },
-        { name = "Raw Rockscale Cod", rate = "~15%" },
+        { name = "Raw Rainbow Fin Albacore" },
+        { name = "Raw Bristle Whisker Catfish" },
+        { name = "Oily Blackmouth" },
+        { name = "Raw Rockscale Cod" },
     },
     INLAND_130 = {
-        { name = "Raw Bristle Whisker Catfish", rate = "~45%" },
-        { name = "Raw Mithril Head Trout", rate = "~40%" },
-        { name = "Raw Rockscale Cod", rate = "~15%" },
+        { name = "Raw Bristle Whisker Catfish" },
+        { name = "Raw Mithril Head Trout" },
+        { name = "Raw Rockscale Cod" },
     },
     COASTAL_130 = {
-        { name = "Raw Spotted Yellowtail", rate = "~35%" },
-        { name = "Firefin Snapper", rate = "~20%" },
-        { name = "Oily Blackmouth", rate = "~15%" },
-        { name = "Raw Summer Bass / Winter Squid", rate = "~15% (Seasonal)" },
-        { name = "Raw Glossy Mightfish", rate = "~15%" },
+        { name = "Raw Spotted Yellowtail" },
+        { name = "Firefin Snapper" },
+        { name = "Oily Blackmouth" },
+        { name = "Raw Glossy Mightfish" },
+        { name = "Raw Summer Bass / Winter Squid", note = "Seasonal" },
     },
     INLAND_205 = {
-        { name = "Raw Sunscale Salmon", rate = "~35% (Day)" },
-        { name = "Raw Nightfin Snapper", rate = "~35% (Night)" },
-        { name = "Raw Mithril Head Trout", rate = "~20%" },
-        { name = "Raw Whitescale Salmon", rate = "~10%" },
+        { name = "Raw Sunscale Salmon", note = "Day" },
+        { name = "Raw Nightfin Snapper", note = "Night" },
+        { name = "Raw Mithril Head Trout" },
+        { name = "Raw Whitescale Salmon" },
     },
     COASTAL_205 = {
-        { name = "Raw Spotted Yellowtail", rate = "~30%" },
-        { name = "Raw Glossy Mightfish", rate = "~25%" },
-        { name = "Stonescale Eel", rate = "~20% (Higher at Night)" },
-        { name = "Raw Summer Bass / Winter Squid", rate = "~15% (Seasonal)" },
-        { name = "Firefin Snapper", rate = "~10%" },
+        { name = "Raw Spotted Yellowtail" },
+        { name = "Raw Glossy Mightfish" },
+        { name = "Stonescale Eel", note = "Higher at Night" },
+        { name = "Firefin Snapper" },
+        { name = "Raw Summer Bass / Winter Squid", note = "Seasonal" },
     },
     INLAND_330 = {
-        { name = "Raw Nightfin Snapper", rate = "~35% (Night)" },
-        { name = "Raw Sunscale Salmon", rate = "~30% (Day)" },
-        { name = "Raw Whitescale Salmon", rate = "~25%" },
-        { name = "Raw Glossy Mightfish", rate = "~10%" },
+        { name = "Raw Nightfin Snapper", note = "Night" },
+        { name = "Raw Sunscale Salmon", note = "Day" },
+        { name = "Raw Whitescale Salmon" },
+        { name = "Raw Glossy Mightfish" },
     },
     COASTAL_330 = {
-        { name = "Stonescale Eel", rate = "~30% (Higher at Night)" },
-        { name = "Raw Glossy Mightfish", rate = "~25%" },
-        { name = "Darkclaw Lobster", rate = "~20%" },
-        { name = "Large Raw Mightfish", rate = "~15%" },
-        { name = "Raw Summer Bass / Winter Squid", rate = "~10% (Seasonal)" },
+        { name = "Stonescale Eel", note = "Higher at Night" },
+        { name = "Raw Glossy Mightfish" },
+        { name = "Darkclaw Lobster" },
+        { name = "Large Raw Mightfish" },
+        { name = "Raw Summer Bass / Winter Squid", note = "Seasonal" },
     },
 }
 
 ns.Database = {
     ---------------------------------------------------------
-    -- CAPITAL CITIES
+    -- WOW: FOREVER CUSTOM ZONES
+    ---------------------------------------------------------
+    ["Zephras Isle"] = {
+        minSkill = 1, noFailSkill = 25,
+        inland = CATCHES.INLAND_STARTER,
+        coastal = CATCHES.COASTAL_STARTER,
+        schools = { "Oily Blackmouth School", "Floating Wreckage" },
+        note = "Trainers in Valanaar & Shen'dar Village.",
+    },
+    ["Riverglades"] = {
+        minSkill = 205, noFailSkill = 300,
+        inland = CATCHES.INLAND_205,
+        coastal = CATCHES.COASTAL_205,
+        schools = { "Stonescale Eel Swarm", "Firefin Snapper School", "Floating Wreckage" },
+        note = "Trainer Krix in Powderfuse Port. Coastal pools drop Mithril Bound Trunks.",
+    },
+
+    ---------------------------------------------------------
+    -- CAPITAL CITIES (No-Fail: 75)
     ---------------------------------------------------------
     ["Stormwind City"] = {
         minSkill = 1, noFailSkill = 75,
-        inland = CATCHES.INLAND_1,
+        inland = CATCHES.INLAND_STARTER,
         schools = {},
     },
     ["Ironforge"] = {
         minSkill = 1, noFailSkill = 75,
-        inland = CATCHES.INLAND_1,
+        inland = CATCHES.INLAND_STARTER,
         schools = {},
     },
     ["Darnassus"] = {
         minSkill = 1, noFailSkill = 75,
-        inland = CATCHES.INLAND_1,
+        inland = CATCHES.INLAND_STARTER,
         schools = {},
     },
     ["Orgrimmar"] = {
         minSkill = 1, noFailSkill = 75,
-        inland = CATCHES.INLAND_1,
+        inland = CATCHES.INLAND_STARTER,
         schools = {},
     },
     ["Thunder Bluff"] = {
         minSkill = 1, noFailSkill = 75,
-        inland = CATCHES.INLAND_1,
+        inland = CATCHES.INLAND_STARTER,
         schools = {},
     },
     ["Undercity"] = {
         minSkill = 1, noFailSkill = 75,
-        inland = CATCHES.INLAND_1,
+        inland = {
+            { name = "Raw Brilliant Smallfish" },
+            { name = "Raw Longjaw Mud Snapper" },
+            { name = "Sickly Looking Fish" },
+        },
         schools = {},
     },
 
@@ -101,58 +124,58 @@ ns.Database = {
     -- KALIMDOR
     ---------------------------------------------------------
     ["Teldrassil"] = {
-        minSkill = 1, noFailSkill = 75,
-        inland = CATCHES.INLAND_1,
-        coastal = CATCHES.COASTAL_1,
+        minSkill = 1, noFailSkill = 25,
+        inland = CATCHES.INLAND_STARTER,
+        coastal = CATCHES.COASTAL_STARTER,
         schools = {},
     },
     ["Durotar"] = {
-        minSkill = 1, noFailSkill = 75,
-        inland = CATCHES.INLAND_1,
-        coastal = CATCHES.COASTAL_1,
+        minSkill = 1, noFailSkill = 25,
+        inland = CATCHES.INLAND_STARTER,
+        coastal = CATCHES.COASTAL_STARTER,
         schools = { "Oily Blackmouth School", "Floating Wreckage" },
     },
     ["Mulgore"] = {
-        minSkill = 1, noFailSkill = 75,
-        inland = CATCHES.INLAND_1,
+        minSkill = 1, noFailSkill = 25,
+        inland = CATCHES.INLAND_STARTER,
         schools = {},
     },
     ["Darkshore"] = {
         minSkill = 1, noFailSkill = 75,
-        inland = CATCHES.INLAND_1,
+        inland = CATCHES.INLAND_STARTER,
         coastal = CATCHES.COASTAL_55,
         schools = { "Oily Blackmouth School", "Floating Wreckage" },
     },
     ["The Barrens"] = {
         minSkill = 1, noFailSkill = 75,
-        inland = CATCHES.INLAND_1,
+        inland = CATCHES.INLAND_STARTER,
         coastal = CATCHES.COASTAL_55,
         schools = { "Oily Blackmouth School", "Firefin Snapper School", "Floating Wreckage" },
         subzones = {
             ["Lushwater Oasis"] = {
                 minSkill = 1, noFailSkill = 75,
                 inland = {
-                    { name = "Deviate Fish", rate = "~35%" },
-                    { name = "Raw Brilliant Smallfish", rate = "~35%" },
-                    { name = "Raw Longjaw Mud Snapper", rate = "~30%" },
+                    { name = "Deviate Fish" },
+                    { name = "Raw Brilliant Smallfish" },
+                    { name = "Raw Longjaw Mud Snapper" },
                 },
                 schools = { "School of Deviate Fish" },
             },
             ["The Forgotten Pools"] = {
                 minSkill = 1, noFailSkill = 75,
                 inland = {
-                    { name = "Deviate Fish", rate = "~35%" },
-                    { name = "Raw Brilliant Smallfish", rate = "~35%" },
-                    { name = "Raw Longjaw Mud Snapper", rate = "~30%" },
+                    { name = "Deviate Fish" },
+                    { name = "Raw Brilliant Smallfish" },
+                    { name = "Raw Longjaw Mud Snapper" },
                 },
                 schools = { "School of Deviate Fish" },
             },
             ["The Stagnant Oasis"] = {
                 minSkill = 1, noFailSkill = 75,
                 inland = {
-                    { name = "Deviate Fish", rate = "~35%" },
-                    { name = "Raw Brilliant Smallfish", rate = "~35%" },
-                    { name = "Raw Longjaw Mud Snapper", rate = "~30%" },
+                    { name = "Deviate Fish" },
+                    { name = "Raw Brilliant Smallfish" },
+                    { name = "Raw Longjaw Mud Snapper" },
                 },
                 schools = { "School of Deviate Fish" },
             },
@@ -215,6 +238,16 @@ ns.Database = {
                 coastal = CATCHES.COASTAL_330,
                 schools = { "Stonescale Eel Swarm", "Patch of Elemental Water", "Floating Wreckage" },
             },
+            ["Hetaera's Clutch"] = {
+                minSkill = 330, noFailSkill = 425,
+                coastal = CATCHES.COASTAL_330,
+                schools = { "Stonescale Eel Swarm", "Patch of Elemental Water" },
+            },
+            ["Scalebeard's Cave"] = {
+                minSkill = 330, noFailSkill = 425,
+                coastal = CATCHES.COASTAL_330,
+                schools = {},
+            },
         },
     },
     ["Felwood"] = {
@@ -247,39 +280,39 @@ ns.Database = {
     -- EASTERN KINGDOMS
     ---------------------------------------------------------
     ["Elwynn Forest"] = {
-        minSkill = 1, noFailSkill = 75,
-        inland = CATCHES.INLAND_1,
+        minSkill = 1, noFailSkill = 25,
+        inland = CATCHES.INLAND_STARTER,
         schools = {},
     },
     ["Dun Morogh"] = {
-        minSkill = 1, noFailSkill = 75,
-        inland = CATCHES.INLAND_1,
+        minSkill = 1, noFailSkill = 25,
+        inland = CATCHES.INLAND_STARTER,
         schools = {},
     },
     ["Tirisfal Glades"] = {
-        minSkill = 1, noFailSkill = 75,
-        inland = CATCHES.INLAND_1,
-        coastal = CATCHES.COASTAL_1,
+        minSkill = 1, noFailSkill = 25,
+        inland = CATCHES.INLAND_STARTER,
+        coastal = CATCHES.COASTAL_STARTER,
         schools = {},
     },
     ["Westfall"] = {
         minSkill = 1, noFailSkill = 75,
-        inland = CATCHES.INLAND_1,
+        inland = CATCHES.INLAND_STARTER,
         coastal = CATCHES.COASTAL_55,
         schools = { "Oily Blackmouth School", "Floating Wreckage" },
     },
     ["Loch Modan"] = {
         minSkill = 1, noFailSkill = 75,
         inland = {
-            { name = "Raw Loch Frenzy", rate = "~45%" },
-            { name = "Raw Brilliant Smallfish", rate = "~30%" },
-            { name = "Raw Longjaw Mud Snapper", rate = "~25%" },
+            { name = "Raw Loch Frenzy" },
+            { name = "Raw Brilliant Smallfish" },
+            { name = "Raw Longjaw Mud Snapper" },
         },
         schools = {},
     },
     ["Silverpine Forest"] = {
         minSkill = 1, noFailSkill = 75,
-        inland = CATCHES.INLAND_1,
+        inland = CATCHES.INLAND_STARTER,
         coastal = CATCHES.COASTAL_55,
         schools = { "Oily Blackmouth School", "Sagefish School", "Floating Wreckage" },
     },
@@ -352,6 +385,11 @@ ns.Database = {
         inland = CATCHES.INLAND_205,
         schools = {},
     },
+    ["Burning Steppes"] = {
+        minSkill = 205, noFailSkill = 300,
+        inland = CATCHES.INLAND_205,
+        schools = {},
+    },
     ["Eastern Plaguelands"] = {
         minSkill = 330, noFailSkill = 425,
         inland = CATCHES.INLAND_330,
@@ -361,6 +399,59 @@ ns.Database = {
         minSkill = 330, noFailSkill = 425,
         inland = CATCHES.INLAND_330,
         schools = {},
+    },
+
+    ---------------------------------------------------------
+    -- FISHABLE DUNGEONS & RAIDS
+    ---------------------------------------------------------
+    ["The Deadmines"] = {
+        minSkill = 1, noFailSkill = 75,
+        inland = CATCHES.INLAND_STARTER,
+        schools = {},
+    },
+    ["Wailing Caverns"] = {
+        minSkill = 1, noFailSkill = 75,
+        inland = {
+            { name = "Deviate Fish" },
+            { name = "Raw Brilliant Smallfish" },
+            { name = "Raw Longjaw Mud Snapper" },
+        },
+        schools = {},
+    },
+    ["Blackfathom Deeps"] = {
+        minSkill = 55, noFailSkill = 150,
+        inland = CATCHES.INLAND_55,
+        schools = {},
+    },
+    ["Scarlet Monastery"] = {
+        minSkill = 130, noFailSkill = 225,
+        inland = CATCHES.INLAND_130,
+        schools = {},
+    },
+    ["Maraudon"] = {
+        minSkill = 205, noFailSkill = 300,
+        inland = CATCHES.INLAND_205,
+        schools = {},
+    },
+    ["The Temple of Atal'Hakkar"] = {
+        minSkill = 205, noFailSkill = 300,
+        inland = CATCHES.INLAND_205,
+        schools = {},
+    },
+    ["Scholomance"] = {
+        minSkill = 330, noFailSkill = 425,
+        inland = CATCHES.INLAND_330,
+        schools = {},
+    },
+    ["Stratholme"] = {
+        minSkill = 330, noFailSkill = 425,
+        inland = CATCHES.INLAND_330,
+        schools = {},
+    },
+    ["Zul'Gurub"] = {
+        minSkill = 330, noFailSkill = 425,
+        inland = CATCHES.INLAND_330,
+        schools = { "Muddy Churning Waters" },
     },
 }
 

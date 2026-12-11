@@ -39,6 +39,16 @@ local closeBtn = CreateFrame("Button", nil, hud, "UIPanelCloseButton")
 closeBtn:SetPoint("TOPRIGHT", -2, -2)
 closeBtn:SetScript("OnClick", function() hud:Hide() end)
 
+local libBtn = CreateFrame("Button", nil, hud, "UIPanelButtonTemplate")
+libBtn:SetSize(56, 20)
+libBtn:SetPoint("RIGHT", closeBtn, "LEFT", 2, 0)
+libBtn:SetText("Library")
+libBtn:SetScript("OnClick", function()
+    if ns.Library then
+        ns.Library:Toggle()
+    end
+end)
+
 local body = hud:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 body:SetPoint("TOPLEFT", 12, -34)
 body:SetPoint("RIGHT", -12, 0)
@@ -51,7 +61,8 @@ local function AppendCatchSection(lines, header, catchList)
     table.insert(lines, "")
     table.insert(lines, header)
     for _, fish in ipairs(catchList) do
-        table.insert(lines, string.format("  • %s |cffaaaaaa(%s)|r", fish.name, fish.rate))
+        local suffix = fish.note and (" |cffaaaaaa(" .. fish.note .. ")|r") or ""
+        table.insert(lines, "  • " .. fish.name .. suffix)
     end
 end
 
@@ -59,18 +70,23 @@ function ns.HUD:Update()
     local zone = GetRealZoneText() or "Unknown Zone"
     local subzone = GetSubZoneText() or ""
     local data, matchedName = ns.GetFishingData(zone, subzone)
+    local locationKey = matchedName or zone
 
     local lines = {}
-    table.insert(lines, "|cffffff00Location:|r " .. (matchedName or zone))
+    table.insert(lines, "|cffffff00Location:|r " .. locationKey)
 
     if not data then
         table.insert(lines, "")
-        table.insert(lines, "|cffaaaaaaNo fishing data recorded for this zone yet.|r")
+        table.insert(lines, "|cffaaaaaaNo baseline data for this zone yet.|r")
     else
         table.insert(lines, string.format(
             "|cffffff00Skill:|r %d min  |  %d no-fail",
             data.minSkill, data.noFailSkill
         ))
+
+        if data.note then
+            table.insert(lines, "|cffaaaaaa" .. data.note .. "|r")
+        end
 
         AppendCatchSection(lines, "|cff00ff99Inland (Freshwater):|r", data.inland)
         AppendCatchSection(lines, "|cff33ccffCoastal (Saltwater):|r", data.coastal)
@@ -82,6 +98,19 @@ function ns.HUD:Update()
         else
             for _, school in ipairs(data.schools) do
                 table.insert(lines, "  • " .. school)
+            end
+        end
+    end
+
+    -- Show live observed catch stats from Logger.lua
+    if ns.Logger then
+        local stats, casts = ns.Logger:GetStats(locationKey)
+        if stats and casts > 0 then
+            table.insert(lines, "")
+            table.insert(lines, string.format("|cffff99ffYour Catches (%d casts):|r", casts))
+            for i = 1, math.min(6, #stats) do
+                local s = stats[i]
+                table.insert(lines, string.format("  • %s |cffaaaaaa(%.0f%%, %d)|r", s.name, s.pct, s.count))
             end
         end
     end

@@ -178,7 +178,8 @@ local function AppendCatches(lines, header, list)
     table.insert(lines, "")
     table.insert(lines, header)
     for _, fish in ipairs(list) do
-        table.insert(lines, string.format("  • %s |cffaaaaaa(%s)|r", fish.name, fish.rate))
+        local suffix = fish.note and (" |cffaaaaaa(" .. fish.note .. ")|r") or ""
+        table.insert(lines, "  • " .. fish.name .. suffix)
     end
 end
 
